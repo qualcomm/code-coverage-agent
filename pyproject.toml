@@ -1,0 +1,74 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+[build-system]
+# setuptools 77 or later is required for the PEP 639 SPDX `license` expression.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codecoverage-agent"
+version = "0.6.0"
+description = "Static API coverage of C and C++ projects: which public APIs the tests reach, from a CodeGraph call graph"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "BSD-3-Clause-Clear"
+license-files = ["LICENSE.txt", "THIRD_PARTY_NOTICES.md", "packaging/licenses/*.txt"]
+keywords = ["api-coverage", "static-analysis", "c", "cpp", "codegraph", "call-graph", "mcp"]
+classifiers = [
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: C",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  # httpx trusts certifi's bundle; older bundles carry revoked emSign roots (GHSA-6q48-6c7w-9gw2).
+  "certifi>=2026.10.19",
+  "httpx>=0.27,<1",
+  "pydantic>=2.8,<3",
+  "tree-sitter>=0.23,<0.27",
+  "tree-sitter-cpp>=0.23,<0.24",
+]
+
+[project.urls]
+Repository = "https://github.com/qualcomm/code-coverage-agent"
+Issues = "https://github.com/qualcomm/code-coverage-agent/issues"
+Documentation = "https://github.com/qualcomm/code-coverage-agent/tree/main/docs"
+Changelog = "https://github.com/qualcomm/code-coverage-agent/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = ["build>=1,<2", "pytest>=9.0.3,<10", "ruff>=0.15,<1"]
+# The stdio MCP server (`codecoverage-agent mcp`); the Web and CLI do not need it.
+mcp = ["mcp>=1.30,<2"]
+
+[project.scripts]
+codecoverage-agent = "codecoverage_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/doc/codecoverage-agent" = ["CODE-OF-CONDUCT.md", "CONTRIBUTING.md", "SECURITY.md"]
+
+[tool.setuptools.package-data]
+"codecoverage_agent.web" = ["assets/*.html", "assets/*.css", "assets/*.js"]
+"codecoverage_agent.coverage" = [
+  "resources/prompts/*.md",
+  "resources/schemas/*.json",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

@@ -1,0 +1,28 @@
+#!/bin/sh
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# Run the fast CI checks before each commit. Enable once per clone with:
+#   git config core.hooksPath .githooks
+# Skip in an emergency with `git commit --no-verify`; CI still runs them.
+
+for candidate in .venv/Scripts/ruff.exe .venv/bin/ruff; do
+    if [ -x "$candidate" ]; then
+        ruff=$candidate
+        break
+    fi
+done
+ruff=${ruff:-ruff}
+if ! command -v "$ruff" >/dev/null 2>&1; then
+    echo 'pre-commit: ruff not found; run: python -m pip install -e ".[dev]"' >&2
+    exit 1
+fi
+
+status=0
+"$ruff" check --quiet src tests scripts packaging || status=1
+if ! "$ruff" format --check --quiet src tests scripts packaging; then
+    echo "pre-commit: run '$ruff format src tests scripts packaging', then stage the result." >&2
+    status=1
+fi
+git diff --cached --check || status=1
+exit $status

@@ -1,76 +1,114 @@
-# Contributing to <REPLACE-ME>
+# Contributing to CodeCoverageAgent
 
-Hi there!
-We’re thrilled that you’d like to contribute to this project.
-Your help is essential for keeping this project great and for making it better.
+Read the [license](LICENSE.txt), [code of conduct](CODE-OF-CONDUCT.md), and
+[security policy](SECURITY.md) before contributing. Use
+[GitHub Issues](https://github.com/qualcomm/code-coverage-agent/issues) for bugs,
+questions, and feature proposals. Report non-public vulnerabilities through
+the security policy's private reporting channel.
 
-## Branching Strategy
+## Development setup
 
-In general, contributors should develop on branches based off of `main` and pull requests should be made against `main`.
+Use Python 3.11 or later, and Node.js 22 or later for the browser tests:
 
-## Submitting a pull request
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev,mcp]"
+git config core.hooksPath .githooks
+python -m pytest -q
+```
 
-1. Please read our [code of conduct](CODE-OF-CONDUCT.md) and [license](LICENSE.txt).
-1. [Fork](https://github.com/qualcomm/<REPLACE-ME>/fork) and clone the repository.
+In PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`
+instead.
 
-    ```bash
-    git clone https://github.com/<username>/<REPLACE-ME>.git
-    ```
+The pre-commit hook checks lint, formatting, and whitespace. Fix formatting with
+`ruff format src tests scripts packaging` and stage the resulting changes.
 
-1. Create a new branch based on `main`:
+## Pull requests and sign-off
 
-    ```bash
-    git checkout -b <my-branch-name> main
-    ```
+Create a branch from `main` and open a pull request against `main`. Keep each
+change focused, describe its observable effect, and include the relevant
+validation results. Discuss changes to public interfaces before implementing
+them. External contributors normally work in a fork:
 
-1. Create an upstream `remote` to make it easier to keep your branches up-to-date:
+```bash
+git clone https://github.com/<your-account>/code-coverage-agent.git
+cd code-coverage-agent
+git remote add upstream https://github.com/qualcomm/code-coverage-agent.git
+git fetch upstream
+git switch -c <your-branch> upstream/main
+```
 
-    ```bash
-    git remote add upstream https://github.com/qualcomm/<REPLACE-ME>.git
-    ```
+Contributions must comply with the [Developer Certificate of Origin](https://developercertificate.org/).
+Use your real name and an appropriate email address. Add a sign-off only when
+you can make the DCO certification:
 
-1. Make your changes, add tests, and make sure the tests still pass.
-1. Commit your changes using the [DCO](https://developercertificate.org/). You can attest to the DCO by commiting with the **-s** or **--signoff** options or manually adding the "Signed-off-by":
+```bash
+git commit --signoff -m "Describe the change"
+```
 
-    ```bash
-    git commit -s -m "Really useful commit message"`
-    ```
+The sign-off records `Signed-off-by: Your Name <your-email>`. Maintainers review
+the contribution and its checks before merging.
 
-1. After committing your changes on the topic branch, sync it with the upstream branch:
+## Repository conventions
 
-    ```bash
-    git pull --rebase upstream main
-    ```
+- Put behavior in its owning capability: `intake`, `coverage`, `reports`,
+  `test_gaps`, `memory`, `identity`, `web`, or `mcp_server`. See
+  [Architecture](docs/architecture.md) for module boundaries.
+- Keep `plan/2.0` as the interface between intake and coverage analysis.
+- Keep remote wrapper adjudication optional and off by default. The MCP server
+  does not call a model.
+- Preserve third-party notices and add the applicable copyright and SPDX
+  markings to new source files.
+- Never commit credentials, proprietary source code, runtime databases,
+  generated reports, model conversations, or CodeGraph databases.
+- When editing synthetic fixtures, update their call-graph manifests and source
+  locations together so file-and-line evidence stays accurate.
 
-1. Push to your fork.
+## Verification
 
-    ```bash
-    git push -u origin <my-branch-name>
-    ```
+Before opening a pull request, run:
 
-    The `-u` is shorthand for `--set-upstream`. This will set up the tracking reference so subsequent runs of `git push` or `git pull` can omit the remote and branch.
+```bash
+python -m compileall -q src tests scripts packaging
+ruff check src tests scripts packaging
+ruff format --check src tests scripts packaging
+python -m pytest -q
+node --test tests/web/*.test.cjs
+python -m build
+git diff --check
+```
 
-1. [Submit a pull request](https://github.com/qualcomm/<REPLACE-ME>/pulls) from your branch to `main`.
-1. Pat yourself on the back and wait for your pull request to be reviewed.
+Behavior changes should include meaningful tests at the owning interface.
+Complex deterministic graph and evidence algorithms may also need internal
+tests. Tests use synthetic source and mocked model transports; a normal test run
+must not need a model service or an API key.
 
-## Security Analysis of Pull Requests
+The `test` workflow runs these checks on Linux and Windows and also checks the
+packages, installers and deployment files. The preflight workflow checks
+repository conventions, source markings, commit identity, Semgrep findings, and
+dependency changes. Resolve actionable failures before requesting a merge; do
+not weaken a check to hide a defect.
 
-To maintain the security and integrity of this project, all pull requests from external contributors are automatically scanned using [Semgrep](https://github.com/semgrep/semgrep) to detect insecure coding patterns and potential security flaws.
+## Installer packages
 
-**Static Analysis with Semgrep:**  We use Semgrep to perform lightweight, fast static analysis on every PR. This helps identify risky code patterns and logic flaws early in the development process.
+`scripts/build_installer.py` builds one installer package per CodeGraph
+platform from the wheel of this checkout and the official CodeGraph release
+archive. It accepts an archive only with the SHA-256 hash pinned in the script,
+for the CodeGraph version the agent pins:
 
-**Contributor Responsibility:** If any issues are flagged, contributors are expected to resolve them before the PR can be merged.
+```bash
+python scripts/build_installer.py --output dist/installers
+```
 
-**Continuous Improvement:** Our Semgrep ruleset evolves over time to reflect best practices and emerging security concerns.
+`--platform` limits the build to some of `win32-x64`, `win32-arm64`,
+`linux-x64`, `linux-arm64`, `darwin-x64` and `darwin-arm64`. `--wheel` and
+`--codegraph-dir` use local files instead of building the wheel and downloading
+the archives. Publish the packages with the `SHA256SUMS` file it writes.
 
-By submitting a PR, you agree to participate in this process and help us keep the project secure for everyone.
-
-
-Here are a few things you can do that will increase the likelihood of your pull request to be accepted:
-
-- Follow the existing style where possible. **INSERT LINK TO STYLE, e.g. PEP8 for python**
-- Write tests.
-- Keep your change as focused as possible.
-  If you want to make multiple independent changes, please consider submitting them as separate pull requests.
-- Write a [good commit message](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html).
-- It's a good idea to arrange a discussion with other developers to ensure there is consensus on large features, architecture changes, and other core code changes. PR reviews will go much faster when there are no surprises.
+When the CodeGraph pin changes, update `CODEGRAPH_ASSETS` and
+`PINNED_CODEGRAPH_VERSION` in the script with the new release's hashes, the
+Node.js license in `packaging/licenses/` if the bundled Node.js changed, and
+`THIRD_PARTY_NOTICES.md`. When the package version changes, update the plugin
+and marketplace versions; `tests/test_plugin.py` checks that they match. CI
+installs, checks and uninstalls a `linux-x64` and a `win32-x64` package.

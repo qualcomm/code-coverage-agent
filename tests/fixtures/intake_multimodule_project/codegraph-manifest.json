@@ -1,0 +1,36 @@
+{
+  "schema": "codegraph-manifest/1",
+  "description": "Nodes and edges a real CodeGraph is expected to produce for this synthetic fixture. Line spans are checked against the sources by tests/e2e/manifest_indexer.py.",
+  "nodes": [
+    {"id": "fn:net_open", "kind": "function", "name": "Net_open", "qualified_name": "Net_open", "file_path": "src/net/net_socket.c", "language": "c", "start_line": 7, "end_line": 10, "signature": "int Net_open(const char *host, int port)", "is_exported": 1},
+    {"id": "fn:net_close", "kind": "function", "name": "Net_close", "qualified_name": "Net_close", "file_path": "src/net/net_socket.c", "language": "c", "start_line": 12, "end_line": 15, "signature": "int Net_close(int handle)", "is_exported": 1},
+    {"id": "fn:net_send", "kind": "function", "name": "Net_send", "qualified_name": "Net_send", "file_path": "src/net/net_socket.c", "language": "c", "start_line": 17, "end_line": 23, "signature": null, "is_exported": 1},
+    {"id": "fn:net_is_valid", "kind": "function", "name": "Net_isValid", "qualified_name": "Net_isValid", "file_path": "src/net/net_socket.h", "language": "c", "start_line": 18, "end_line": 18, "signature": "static inline int Net_isValid(int handle)", "is_exported": 0},
+    {"id": "fn:storage_codec_reset", "kind": "function", "name": "Codec_reset", "qualified_name": "Codec_reset", "file_path": "src/storage/codec.c", "language": "c", "start_line": 6, "end_line": 9, "signature": "int Codec_reset(int handle)", "is_exported": 1},
+    {"id": "fn:storage_codec_flush", "kind": "function", "name": "Storage_codecFlush", "qualified_name": "Storage_codecFlush", "file_path": "src/storage/codec.c", "language": "c", "start_line": 11, "end_line": 14, "signature": "int Storage_codecFlush(int handle)", "is_exported": 1},
+    {"id": "fn:storage_open", "kind": "function", "name": "Storage_open", "qualified_name": "Storage_open", "file_path": "src/storage/storage_api.c", "language": "c", "start_line": 6, "end_line": 9, "signature": "int Storage_open(const char *path)", "is_exported": 1},
+    {"id": "fn:storage_close", "kind": "function", "name": "Storage_close", "qualified_name": "Storage_close", "file_path": "src/storage/storage_api.c", "language": "c", "start_line": 11, "end_line": 14, "signature": "int Storage_close(int handle)", "is_exported": 1},
+    {"id": "fn:media_codec_reset", "kind": "function", "name": "Codec_reset", "qualified_name": "media::Codec_reset", "file_path": "src/media/codec.cpp", "language": "cpp", "start_line": 8, "end_line": 10, "signature": "int Codec_reset(int handle)", "is_exported": 1},
+    {"id": "m:encoder_configure_int", "kind": "method", "name": "configure", "qualified_name": "media::Encoder::configure", "file_path": "src/media/codec.cpp", "language": "cpp", "start_line": 12, "end_line": 15, "signature": null, "is_exported": 1},
+    {"id": "m:encoder_configure_profile", "kind": "method", "name": "configure", "qualified_name": "media::Encoder::configure", "file_path": "src/media/codec.cpp", "language": "cpp", "start_line": 17, "end_line": 19, "signature": null, "is_exported": 1},
+    {"id": "m:encoder_apply_defaults", "kind": "method", "name": "applyDefaults", "qualified_name": "media::Encoder::applyDefaults", "file_path": "src/media/codec.cpp", "language": "cpp", "start_line": 21, "end_line": 21, "signature": "void Encoder::applyDefaults()", "is_exported": 0},
+    {"id": "fn:legacy_start", "kind": "function", "name": "Legacy_start", "qualified_name": "Legacy_start", "file_path": "src/legacy/broken_api.c", "language": "c", "start_line": 4, "end_line": 7, "signature": "int Legacy_start(int mode)", "is_exported": 1},
+    {"id": "fn:legacy_stop", "kind": "function", "name": "Legacy_stop", "qualified_name": "Legacy_stop", "file_path": "src/legacy/broken_api.c", "language": "c", "start_line": 9, "end_line": 12, "signature": "int Legacy_stop(int handle)", "is_exported": 1},
+    {"id": "fn:net_helper_connect", "kind": "function", "name": "NetHelper_connect", "qualified_name": "NetHelper_connect", "file_path": "tests/helpers/net_helper.c", "language": "c", "start_line": 7, "end_line": 10, "signature": "int NetHelper_connect(const char *host)", "is_exported": 1},
+    {"id": "fn:net_test_make_handle", "kind": "function", "name": "NetTest_makeHandle", "qualified_name": "NetTest_makeHandle", "file_path": "src/net/tests/net_test_fixture.c", "language": "c", "start_line": 6, "end_line": 9, "signature": "int NetTest_makeHandle(void)", "is_exported": 1},
+    {"id": "test:net_flow_connects", "kind": "function", "name": "TEST", "qualified_name": "NetFlow.Connects", "file_path": "tests/net_flow_test.cpp", "language": "cpp", "start_line": 7, "end_line": 9, "signature": null, "is_exported": 0},
+    {"id": "test:media_encoder_bitrate", "kind": "function", "name": "TEST", "qualified_name": "MediaEncoder.Bitrate", "file_path": "tests/media_encoder_test.cpp", "language": "cpp", "start_line": 7, "end_line": 10, "signature": null, "is_exported": 0},
+    {"id": "test:storage_open", "kind": "function", "name": "TEST", "qualified_name": "Storage.Open", "file_path": "tests/storage_test.cpp", "language": "cpp", "start_line": 7, "end_line": 9, "signature": null, "is_exported": 0},
+    {"id": "test:net_socket_close", "kind": "function", "name": "TEST", "qualified_name": "NetSocket.Close", "file_path": "src/net/tests/net_socket_nested_test.cpp", "language": "cpp", "start_line": 8, "end_line": 10, "signature": null, "is_exported": 0}
+  ],
+  "edges": [
+    {"source": "test:net_flow_connects", "target": "fn:net_helper_connect", "kind": "calls", "line": 8, "provenance": "tree-sitter"},
+    {"source": "fn:net_helper_connect", "target": "fn:net_open", "kind": "calls", "line": 9, "provenance": "tree-sitter"},
+    {"source": "test:net_socket_close", "target": "fn:net_test_make_handle", "kind": "calls", "line": 9, "provenance": "tree-sitter"},
+    {"source": "test:net_socket_close", "target": "fn:net_close", "kind": "calls", "line": 9, "provenance": "tree-sitter"},
+    {"source": "test:media_encoder_bitrate", "target": "m:encoder_configure_int", "kind": "calls", "line": 9, "provenance": "tree-sitter"},
+    {"source": "m:encoder_configure_int", "target": "m:encoder_apply_defaults", "kind": "calls", "line": 13, "provenance": "tree-sitter"},
+    {"source": "test:storage_open", "target": "fn:storage_open", "kind": "calls", "line": 8, "provenance": "tree-sitter"},
+    {"source": "fn:storage_codec_flush", "target": "fn:storage_codec_reset", "kind": "calls", "line": 13, "provenance": "tree-sitter"}
+  ]
+}

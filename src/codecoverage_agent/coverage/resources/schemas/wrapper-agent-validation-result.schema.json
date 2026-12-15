@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wrapper-agent-validation-result.schema.json",
+  "title": "WrapperAgentValidationResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "validatorVersion", "valid", "errors"],
+  "properties": {
+    "schemaVersion": { "const": "wrapper-agent-validation-result/1.0" },
+    "validatorVersion": { "type": "string", "pattern": "^wrapper-agent-validator/[0-9]+\\.[0-9]+$" },
+    "valid": { "type": "boolean" },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "path", "message"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "path": { "type": "string" },
+          "message": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "normalizedDecision": { "$ref": "wrapper-agent-decision.schema.json" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "valid": { "const": true } } },
+      "then": { "required": ["normalizedDecision"], "properties": { "errors": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "properties": { "valid": { "const": false } } },
+      "then": { "not": { "required": ["normalizedDecision"] }, "properties": { "errors": { "minItems": 1 } } }
+    }
+  ]
+}

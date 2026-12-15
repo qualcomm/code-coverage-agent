@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wrapper-agent-request.schema.json",
+  "title": "WrapperAgentRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskType",
+    "candidateApiNodeId",
+    "comparatorApiNodeId",
+    "sharedTargetNodeId",
+    "requestHash",
+    "evidenceBundleHash",
+    "agentContextHash",
+    "buildContext",
+    "relation",
+    "factIndex",
+    "approvedSourceEvidence",
+    "allowedEvidenceRefs"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "wrapper-agent-request/1.0" },
+    "taskType": { "const": "wrapper_equivalence" },
+    "candidateApiNodeId": { "type": "string", "minLength": 1 },
+    "comparatorApiNodeId": { "type": "string", "minLength": 1 },
+    "sharedTargetNodeId": { "type": "string", "minLength": 1 },
+    "requestHash": { "$ref": "#/$defs/sha256" },
+    "evidenceBundleHash": { "$ref": "#/$defs/sha256" },
+    "agentContextHash": { "$ref": "#/$defs/sha256" },
+    "buildContext": { "type": "object" },
+    "relation": { "type": "object" },
+    "factIndex": {
+      "type": "object",
+      "required": ["schemaVersion", "comparison", "functions"],
+      "properties": {
+        "schemaVersion": { "const": "wrapper-agent-context/1.0" },
+        "comparison": { "type": "object" },
+        "functions": { "type": "array", "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "approvedSourceEvidence": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/sourceEvidence" }
+    },
+    "allowedEvidenceRefs": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "sourceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["refId", "role", "nodeId", "filePath", "startLine", "endLine", "contentHash", "content"],
+      "properties": {
+        "refId": { "type": "string", "minLength": 1 },
+        "role": { "enum": ["candidate", "comparator", "supplemental"] },
+        "nodeId": { "type": "string", "minLength": 1 },
+        "filePath": { "type": "string", "minLength": 1 },
+        "startLine": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
+        "contentHash": { "$ref": "#/$defs/sha256" },
+        "content": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

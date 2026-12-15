@@ -1,0 +1,41 @@
+{
+  "schema": "codegraph-manifest/1",
+  "description": "Nodes and edges CodeGraph is expected to produce for this synthetic fixture: calls within one language only. Line spans are checked against the sources by tests/e2e/manifest_indexer.py.",
+  "nodes": [
+    {"id": "c:xl_open", "kind": "function", "name": "Xl_open", "qualified_name": "Xl_open", "file_path": "src/xl_api.c", "language": "c", "start_line": 6, "end_line": 6, "signature": "int Xl_open(int flags)", "is_exported": 1},
+    {"id": "c:xl_close", "kind": "function", "name": "Xl_close", "qualified_name": "Xl_close", "file_path": "src/xl_api.c", "language": "c", "start_line": 7, "end_line": 7, "signature": "int Xl_close(int handle)", "is_exported": 1},
+    {"id": "c:xl_digest_finish", "kind": "function", "name": "Xl_digest_finish", "qualified_name": "Xl_digest_finish", "file_path": "src/xl_api.c", "language": "c", "start_line": 8, "end_line": 8, "signature": "int Xl_digest_finish(int value)", "is_exported": 1},
+    {"id": "c:xl_reset", "kind": "function", "name": "Xl_reset", "qualified_name": "Xl_reset", "file_path": "src/xl_api.c", "language": "c", "start_line": 9, "end_line": 9, "signature": "int Xl_reset(void)", "is_exported": 1},
+    {"id": "c:xl_status", "kind": "function", "name": "Xl_status", "qualified_name": "Xl_status", "file_path": "src/xl_api.c", "language": "c", "start_line": 10, "end_line": 10, "signature": "int Xl_status(void)", "is_exported": 1},
+    {"id": "c:xl_flush", "kind": "function", "name": "Xl_flush", "qualified_name": "Xl_flush", "file_path": "src/xl_api.c", "language": "c", "start_line": 11, "end_line": 11, "signature": "int Xl_flush(void)", "is_exported": 1},
+    {"id": "c:jni_open", "kind": "function", "name": "Java_com_example_xlang_NativeBridge_nativeOpen", "qualified_name": "Java_com_example_xlang_NativeBridge_nativeOpen", "file_path": "src/jni/native_bridge.c", "language": "c", "start_line": 6, "end_line": 9, "signature": null, "is_exported": 1},
+    {"id": "c:jni_status", "kind": "function", "name": "Java_com_example_xlang_NativeBridge_nativeStatus", "qualified_name": "Java_com_example_xlang_NativeBridge_nativeStatus", "file_path": "src/jni/native_bridge.c", "language": "c", "start_line": 11, "end_line": 14, "signature": null, "is_exported": 1},
+    {"id": "c:py_reset", "kind": "function", "name": "py_reset", "qualified_name": "py_reset", "file_path": "src/ext/xlnative.c", "language": "c", "start_line": 7, "end_line": 11, "signature": null, "is_exported": 0},
+    {"id": "c:pyinit", "kind": "function", "name": "PyInit_xlnative", "qualified_name": "PyInit_xlnative", "file_path": "src/ext/xlnative.c", "language": "c", "start_line": 20, "end_line": 23, "signature": null, "is_exported": 1},
+    {"id": "c:main", "kind": "function", "name": "main", "qualified_name": "main", "file_path": "tests/c/digest_test.c", "language": "c", "start_line": 6, "end_line": 9, "signature": "int main(void)", "is_exported": 1},
+    {"id": "java:native_open", "kind": "method", "name": "nativeOpen", "qualified_name": "com.example.xlang.NativeBridge.nativeOpen", "file_path": "src/java/com/example/xlang/NativeBridge.java", "language": "java", "start_line": 7, "end_line": 7, "signature": null, "is_exported": 0},
+    {"id": "java:native_status", "kind": "method", "name": "nativeStatus", "qualified_name": "com.example.xlang.NativeBridge.nativeStatus", "file_path": "src/java/com/example/xlang/NativeBridge.java", "language": "java", "start_line": 9, "end_line": 9, "signature": null, "is_exported": 0},
+    {"id": "java:open", "kind": "method", "name": "open", "qualified_name": "com.example.xlang.NativeBridge.open", "file_path": "src/java/com/example/xlang/NativeBridge.java", "language": "java", "start_line": 11, "end_line": 13, "signature": null, "is_exported": 1},
+    {"id": "java:status", "kind": "method", "name": "status", "qualified_name": "com.example.xlang.NativeBridge.status", "file_path": "src/java/com/example/xlang/NativeBridge.java", "language": "java", "start_line": 15, "end_line": 17, "signature": null, "is_exported": 1},
+    {"id": "java:cli_main", "kind": "method", "name": "main", "qualified_name": "com.example.xlang.Cli.main", "file_path": "src/java/com/example/xlang/Cli.java", "language": "java", "start_line": 7, "end_line": 9, "signature": null, "is_exported": 1},
+    {"id": "java:test_opens", "kind": "method", "name": "opens", "qualified_name": "com.example.xlang.NativeBridgeTest.opens", "file_path": "tests/java/com/example/xlang/NativeBridgeTest.java", "language": "java", "start_line": 10, "end_line": 12, "signature": null, "is_exported": 0},
+    {"id": "rust:xl_rs_digest", "kind": "function", "name": "xl_rs_digest", "qualified_name": "xl_rs_digest", "file_path": "src/rust/digest.rs", "language": "rust", "start_line": 9, "end_line": 11, "signature": null, "is_exported": 1},
+    {"id": "rust:extern_xl_close", "kind": "function", "name": "Xl_close", "qualified_name": "Xl_close", "file_path": "tests/rust/xl_test.rs", "language": "rust", "start_line": 5, "end_line": 5, "signature": null, "is_exported": 0},
+    {"id": "rust:xl_flush", "kind": "function", "name": "Xl_flush", "qualified_name": "Xl_flush", "file_path": "tests/rust/xl_test.rs", "language": "rust", "start_line": 8, "end_line": 10, "signature": null, "is_exported": 0},
+    {"id": "rust:test_closes", "kind": "function", "name": "closes", "qualified_name": "closes", "file_path": "tests/rust/xl_test.rs", "language": "rust", "start_line": 13, "end_line": 17, "signature": null, "is_exported": 0},
+    {"id": "rust:test_flushes", "kind": "function", "name": "flushes", "qualified_name": "flushes", "file_path": "tests/rust/xl_test.rs", "language": "rust", "start_line": 20, "end_line": 22, "signature": null, "is_exported": 0},
+    {"id": "py:test_reset", "kind": "function", "name": "test_reset", "qualified_name": "reset_check.test_reset", "file_path": "tests/python/reset_check.py", "language": "python", "start_line": 7, "end_line": 8, "signature": null, "is_exported": 0},
+    {"id": "py:test_cli_status", "kind": "function", "name": "test_cli_status", "qualified_name": "cli_check.test_cli_status", "file_path": "tests/python/cli_check.py", "language": "python", "start_line": 7, "end_line": 8, "signature": null, "is_exported": 0}
+  ],
+  "edges": [
+    {"source": "c:jni_open", "target": "c:xl_open", "kind": "calls", "line": 8, "provenance": "scip"},
+    {"source": "c:jni_status", "target": "c:xl_status", "kind": "calls", "line": 13, "provenance": "scip"},
+    {"source": "c:py_reset", "target": "c:xl_reset", "kind": "calls", "line": 9, "provenance": "scip"},
+    {"source": "java:open", "target": "java:native_open", "kind": "calls", "line": 12, "provenance": "scip"},
+    {"source": "java:status", "target": "java:native_status", "kind": "calls", "line": 16, "provenance": "scip"},
+    {"source": "java:cli_main", "target": "java:status", "kind": "calls", "line": 8, "provenance": "scip"},
+    {"source": "java:test_opens", "target": "java:open", "kind": "calls", "line": 11, "provenance": "scip"},
+    {"source": "rust:test_closes", "target": "rust:extern_xl_close", "kind": "calls", "line": 15, "provenance": "scip"},
+    {"source": "rust:test_flushes", "target": "rust:xl_flush", "kind": "calls", "line": 21, "provenance": "scip"}
+  ]
+}

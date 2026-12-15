@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wrapper-equivalence-record.schema.json",
+  "title": "WrapperEquivalenceRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "candidateApiNodeId",
+    "comparatorApiNodeId",
+    "sharedTargetNodeId",
+    "decision",
+    "decisionSource",
+    "validatedDecision",
+    "requestHash",
+    "evidenceBundleHash",
+    "agentContextHash",
+    "decisionConfigHash",
+    "validatorVersion",
+    "modelRevision",
+    "promptVersion",
+    "createdAt",
+    "recordHash"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "wrapper-equivalence-record/1.0" },
+    "candidateApiNodeId": { "type": "string", "minLength": 1 },
+    "comparatorApiNodeId": { "type": "string", "minLength": 1 },
+    "sharedTargetNodeId": { "type": "string", "minLength": 1 },
+    "decision": { "enum": ["equivalent", "not_equivalent", "insufficient_evidence"] },
+    "decisionSource": { "const": "agent" },
+    "validatedDecision": { "$ref": "wrapper-agent-decision.schema.json" },
+    "requestHash": { "$ref": "#/$defs/sha256" },
+    "evidenceBundleHash": { "$ref": "#/$defs/sha256" },
+    "agentContextHash": { "$ref": "#/$defs/sha256" },
+    "decisionConfigHash": { "$ref": "#/$defs/sha256" },
+    "validatorVersion": { "type": "string", "pattern": "^wrapper-agent-validator/[0-9]+\\.[0-9]+$" },
+    "modelRevision": { "type": "string", "minLength": 1 },
+    "promptVersion": { "type": "string", "pattern": "^wrapper-equivalence-prompt/[0-9]+\\.[0-9]+$" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "recordHash": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

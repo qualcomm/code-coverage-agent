@@ -1,20 +1,25 @@
 ---
 name: Feature request
-about: Suggest an idea for this project
+about: Propose an improvement to CodeCoverageAgent
 title: ''
 labels: ''
 assignees: ''
-
 ---
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+## Problem
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen.
+What task is difficult today, and which interface do you use (CLI, MCP or Web)?
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
+## Proposed behavior
 
-**Additional context**
-Add any other context or screenshots about the feature request here.
+Describe the observable result you want. For coverage changes, distinguish
+static call-graph evidence from code that would require building or executing.
+
+## Alternatives
+
+Describe any workaround or alternative you have tried.
+
+## Example
+
+Provide a synthetic example if useful. Keep proprietary source, private paths
+and credentials out of the request.

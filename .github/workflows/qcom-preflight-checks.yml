@@ -1,3 +1,6 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
 name: QC Preflight Checks
 
 on:
@@ -9,7 +12,7 @@ on:
 jobs:
   preflight:
     name: Run QC Preflight Checks
-    uses: qualcomm/qcom-reusable-workflows/.github/workflows/reusable-qcom-preflight-checks-orchestrator.yml@v2
+    uses: qualcomm/qcom-reusable-workflows/.github/workflows/reusable-qcom-preflight-checks-orchestrator.yml@aca232f334cf4240d09c06d6278ba2708beccde5
     with:
       enable-semgrep-scan: true
       enable-dependency-review: true
@@ -17,7 +20,6 @@ jobs:
       enable-copyright-license-check: true
       enable-commit-email-check: true
       enable-commit-msg-check: false
-      enable-armor-checkers: false
 
     permissions:
       contents: read

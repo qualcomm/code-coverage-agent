@@ -1,0 +1,25 @@
+* text=auto
+
+*.css text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+packaging/*.txt text eol=lf
+# Upstream license texts are kept verbatim, whitespace included.
+packaging/licenses/* text eol=lf -whitespace
+.githooks/* text eol=lf
+Dockerfile text eol=lf
+
+*.db binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary

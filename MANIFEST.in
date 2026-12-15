@@ -1,0 +1,27 @@
+include LICENSE.txt
+include README.zh-CN.md
+include CHANGELOG.md
+include CODE-OF-CONDUCT.md
+include CONTRIBUTING.md
+include Dockerfile
+include SECURITY.md
+include THIRD_PARTY_NOTICES.md
+include .dockerignore
+include .env.example
+include compose.yaml
+include repolint.json
+include deploy/certs/README.md
+recursive-include deploy *.sh
+recursive-include docs *.md *.png *.svg
+recursive-include examples *.json *.md
+recursive-include .claude-plugin *.json
+recursive-include packaging *.py *.sh *.ps1 *.cmd *.txt
+recursive-include plugin *.json *.md
+recursive-include scripts *.py
+recursive-include tests *.py *.md *.c *.cc *.cpp *.h *.hpp *.java *.rs *.js *.cjs *.json
+prune .claude
+prune agent-data
+prune build
+prune dist
+prune work
+global-exclude __pycache__ *.py[cod]
