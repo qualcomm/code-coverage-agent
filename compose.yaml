@@ -1,0 +1,50 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+name: codecoverage-agent
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PYTHON_IMAGE: "${PYTHON_IMAGE:-python:3.12-slim-bookworm}"
+    image: "${IMAGE_NAME:-codecoverage-agent}:${IMAGE_TAG:-local}"
+    init: true
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      HOME: /data/home
+      COVERAGE_AGENT_DATA_DIR: /data
+      COVERAGE_AGENT_WORKSPACE_ROOT: /workspace
+      COVERAGE_AGENT_WORKSPACE_LABEL: "${WORKSPACE_ROOT:?Set WORKSPACE_ROOT in .env}"
+      COVERAGE_AGENT_CODEGRAPH_EXECUTABLE: "${CODEGRAPH_EXECUTABLE:-/opt/codegraph/codegraph}"
+      LD_LIBRARY_PATH: "${CODEGRAPH_LIBRARY_PATH:-/opt/codegraph/lib}"
+      COVERAGE_AGENT_HOST: 0.0.0.0
+      COVERAGE_AGENT_PORT: 8080
+      COVERAGE_AGENT_MODEL_SERVICE_URL: "${MODEL_SERVICE_URL:-}"
+      COVERAGE_AGENT_QGENIE_CA_BUNDLE: "${QGENIE_CA_BUNDLE:-}"
+      COVERAGE_AGENT_ENABLE_AGENT: "${ENABLE_AGENT:-false}"
+      COVERAGE_AGENT_SECURE_COOKIE: "${SECURE_COOKIE:-false}"
+      COVERAGE_AGENT_API_KEY: "${COVERAGE_AGENT_API_KEY:-}"
+      COVERAGE_AGENT_MODEL: "${COVERAGE_AGENT_MODEL:-}"
+      COVERAGE_AGENT_BASE_URL: "${COVERAGE_AGENT_BASE_URL:-}"
+    ports:
+      - "${APP_BIND_ADDRESS:-0.0.0.0}:${APP_PORT:-8080}:8080"
+    volumes:
+      - type: bind
+        source: "${DATA_DIR:-./agent-data}"
+        target: /data
+      - type: bind
+        source: "${WORKSPACE_ROOT:?Set WORKSPACE_ROOT in .env}"
+        target: /workspace
+      - type: bind
+        source: "${CODEGRAPH_HOME:?Set CODEGRAPH_HOME in .env}"
+        target: /opt/codegraph
+        read_only: true
+      - type: bind
+        source: ./deploy/certs
+        target: /etc/codecoverage-agent/certs
+        read_only: true
+    stop_grace_period: 30s

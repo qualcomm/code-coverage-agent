@@ -3,7 +3,7 @@ How to Report a Potential Vulnerability?
 
 If you would like to report a public issue (for example, one with a released
 CVE number), please report it as a
-[GitHub issue](https://github.com/qualcomm/REPLACE-ME/issues/new).
+[GitHub issue](https://github.com/qualcomm/code-coverage-agent/issues/new).
 If you have a patch ready, submit it following the same procedure as any
 other patch as described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -12,6 +12,7 @@ via our [Product Security team](mailto:product-security@qualcomm.com) or
 see our
 [Report a Bug](https://www.qualcomm.com/company/product-security/report-a-bug)
 page. Please include the following details while reporting a vulnerability:
+
 - Description of the vulnerability
 - Steps to reproduce
 - Affected versions
@@ -34,3 +35,11 @@ We follow a Coordinated Vulnerability Disclosure (CVD) process:
 
 For Qualcomm's organization-level open source security policy, see the
 [Qualcomm Open Source Security Policy](https://github.com/qualcomm/.github/blob/main/SECURITY.md).
+
+## Sensitive data
+
+Reports should use the smallest reproducible example. Do not include API keys,
+session cookies, customer or proprietary source code, agent databases, CodeGraph
+databases, generated run artifacts, or model conversations in public issues.
+Share sensitive reproduction material only through the private reporting
+channel above.

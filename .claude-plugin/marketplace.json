@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "codecoverage-agent",
+  "description": "Static API coverage of C and C++ projects: which public APIs the tests reach, without a build",
+  "owner": {
+    "name": "Qualcomm"
+  },
+  "plugins": [
+    {
+      "name": "codecoverage-agent",
+      "source": "./plugin",
+      "description": "Find out which public C/C++ APIs of a project its tests reach, with the call chain as evidence, without building or running the code. Needs the CodeCoverageAgent installer (or the package with the [mcp] extra and CodeGraph 1.6.2) on the machine that holds the code.",
+      "version": "0.6.0",
+      "category": "development",
+      "homepage": "https://github.com/qualcomm/code-coverage-agent/blob/main/docs/mcp.md"
+    }
+  ]
+}

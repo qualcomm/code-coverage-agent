@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wrapper-agent-decision.schema.json",
+  "title": "WrapperAgentDecision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "candidateApiNodeId",
+    "comparatorApiNodeId",
+    "sharedTargetNodeId",
+    "requestHash",
+    "decision",
+    "witness",
+    "evidenceRefs",
+    "missingEvidence",
+    "evidenceBundleHash",
+    "agentContextHash"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "wrapper-equivalence-decision/1.0" },
+    "candidateApiNodeId": { "type": "string", "minLength": 1 },
+    "comparatorApiNodeId": { "type": "string", "minLength": 1 },
+    "sharedTargetNodeId": { "type": "string", "minLength": 1 },
+    "requestHash": { "$ref": "#/$defs/sha256" },
+    "decision": { "type": "string", "enum": ["equivalent", "not_equivalent", "insufficient_evidence"] },
+    "witness": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidenceClaim" }
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "missingEvidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/missingEvidence" }
+    },
+    "evidenceBundleHash": { "$ref": "#/$defs/sha256" },
+    "agentContextHash": { "$ref": "#/$defs/sha256" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "decision": { "const": "equivalent" } } },
+      "then": {
+        "properties": {
+          "missingEvidence": { "maxItems": 0 },
+          "witness": {
+            "allOf": [
+              { "contains": { "properties": { "category": { "const": "target_call" } }, "required": ["category"] } },
+              { "contains": { "properties": { "category": { "const": "parameter_mapping" } }, "required": ["category"] } },
+              { "contains": { "properties": { "category": { "const": "constant" } }, "required": ["category"] } },
+              { "contains": { "properties": { "category": { "const": "return_behavior" } }, "required": ["category"] } },
+              { "contains": { "properties": { "category": { "const": "side_effect" } }, "required": ["category"] } },
+              { "contains": { "properties": { "category": { "const": "build_condition" } }, "required": ["category"] } },
+              { "not": { "contains": { "properties": { "category": { "const": "observable_difference" } }, "required": ["category"] } } }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "decision": { "const": "not_equivalent" } } },
+      "then": {
+        "properties": {
+          "missingEvidence": { "maxItems": 0 },
+          "witness": { "contains": { "properties": { "category": { "const": "observable_difference" } }, "required": ["category"] } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "decision": { "const": "insufficient_evidence" } } },
+      "then": { "properties": { "missingEvidence": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["refId", "startLine", "endLine"],
+      "properties": {
+        "refId": { "type": "string", "minLength": 1 },
+        "startLine": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "evidenceClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "claim", "citations"],
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "target_call",
+            "parameter_mapping",
+            "constant",
+            "return_behavior",
+            "side_effect",
+            "build_condition",
+            "observable_difference"
+          ]
+        },
+        "claim": { "type": "string", "minLength": 1 },
+        "citations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/citation" }
+        }
+      }
+    },
+    "missingEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "reason"],
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["target_call", "parameter_mapping", "constant", "return_behavior", "side_effect", "build_condition", "transitive_callee", "macro_definition", "external_runtime_state", "other"]
+        },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

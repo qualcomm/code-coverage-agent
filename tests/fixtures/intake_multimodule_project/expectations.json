@@ -1,0 +1,169 @@
+{
+  "schema": "intake-expectations/1",
+  "buildRoot": "release-2026-10",
+  "productPaths": [
+    "src"
+  ],
+  "testPaths": [
+    "tests",
+    "src/net/tests"
+  ],
+  "symbolCount": 20,
+  "headers": {
+    "src/net/net_socket.h": {
+      "apiNodeIds": [
+        "fn:net_close",
+        "fn:net_open",
+        "fn:net_send"
+      ],
+      "declarations": [
+        "Net_open",
+        "Net_close",
+        "Net_send"
+      ],
+      "testReferences": [
+        "src/net/tests/net_socket_nested_test.cpp",
+        "tests/helpers/net_helper.c"
+      ],
+      "testCallEvidence": [
+        {
+          "apiNodeId": "fn:net_close",
+          "distance": 1,
+          "testFile": "src/net/tests/net_socket_nested_test.cpp"
+        },
+        {
+          "apiNodeId": "fn:net_open",
+          "distance": 1,
+          "testFile": "tests/helpers/net_helper.c"
+        }
+      ]
+    },
+    "src/storage/codec.h": {
+      "apiNodeIds": [
+        "fn:storage_codec_flush",
+        "fn:storage_codec_reset"
+      ],
+      "declarations": [
+        "Codec_reset",
+        "Storage_codecFlush"
+      ],
+      "testReferences": [],
+      "testCallEvidence": []
+    },
+    "src/media/codec.h": {
+      "apiNodeIds": [
+        "fn:media_codec_reset",
+        "m:encoder_configure_int",
+        "m:encoder_configure_profile"
+      ],
+      "declarations": [
+        "media::Codec_reset",
+        "media::Encoder::configure"
+      ],
+      "testReferences": [
+        "tests/media_encoder_test.cpp"
+      ],
+      "testCallEvidence": [
+        {
+          "apiNodeId": "m:encoder_configure_int",
+          "distance": 1,
+          "testFile": "tests/media_encoder_test.cpp"
+        }
+      ]
+    },
+    "src/storage/storage_api.h": {
+      "apiNodeIds": [
+        "fn:storage_close",
+        "fn:storage_open"
+      ],
+      "declarations": [
+        "Storage_open",
+        "Storage_close"
+      ],
+      "testReferences": [
+        "tests/storage_test.cpp"
+      ],
+      "testCallEvidence": [
+        {
+          "apiNodeId": "fn:storage_open",
+          "distance": 1,
+          "testFile": "tests/storage_test.cpp"
+        }
+      ]
+    }
+  },
+  "blockedHeaders": {
+    "src/legacy/broken_api.h": {
+      "diagnostics": [
+        "Header contains syntax the parser could not resolve"
+      ],
+      "unresolvedDeclarations": [
+        "Unresolved declaration: Legacy_start(int mode"
+      ]
+    }
+  },
+  "notCandidates": [
+    "tests/helpers/net_helper.h",
+    "src/net/tests/net_test_fixture.h"
+  ],
+  "analysis": {
+    "src/net/net_socket.h": [
+      {
+        "manifestNodeId": "fn:net_open",
+        "qualifiedName": "Net_open",
+        "parameters": "const char *host, int port",
+        "coverage": "covered",
+        "relation": "direct"
+      },
+      {
+        "manifestNodeId": "fn:net_close",
+        "qualifiedName": "Net_close",
+        "parameters": "int handle",
+        "coverage": "covered",
+        "relation": "direct"
+      },
+      {
+        "manifestNodeId": "fn:net_send",
+        "qualifiedName": "Net_send",
+        "parameters": "int handle, const void *data, size_t length",
+        "coverage": "not_covered"
+      }
+    ],
+    "src/media/codec.h": [
+      {
+        "manifestNodeId": "fn:media_codec_reset",
+        "qualifiedName": "media::Codec_reset",
+        "parameters": "int handle",
+        "coverage": "not_covered"
+      },
+      {
+        "manifestNodeId": "m:encoder_configure_int",
+        "qualifiedName": "media::Encoder::configure",
+        "parameters": "int bitrate",
+        "coverage": "covered",
+        "relation": "direct"
+      },
+      {
+        "manifestNodeId": "m:encoder_configure_profile",
+        "qualifiedName": "media::Encoder::configure",
+        "parameters": "const char *profile",
+        "coverage": "not_covered"
+      }
+    ],
+    "src/storage/storage_api.h": [
+      {
+        "manifestNodeId": "fn:storage_open",
+        "qualifiedName": "Storage_open",
+        "parameters": "const char *path",
+        "coverage": "covered",
+        "relation": "direct"
+      },
+      {
+        "manifestNodeId": "fn:storage_close",
+        "qualifiedName": "Storage_close",
+        "parameters": "int handle",
+        "coverage": "not_covered"
+      }
+    ]
+  }
+}

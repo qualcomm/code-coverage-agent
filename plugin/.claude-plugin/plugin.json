@@ -1,0 +1,12 @@
+{
+  "name": "codecoverage-agent",
+  "version": "0.6.0",
+  "description": "Find out which public C/C++ APIs of a project its tests reach, with the call chain as evidence, without building or running the code. Adds the CodeCoverageAgent MCP server and the coverage skill; the server runs where the code is and uploads nothing.",
+  "author": {
+    "name": "Qualcomm"
+  },
+  "homepage": "https://github.com/qualcomm/code-coverage-agent/blob/main/docs/mcp.md",
+  "repository": "https://github.com/qualcomm/code-coverage-agent",
+  "license": "BSD-3-Clause-Clear",
+  "keywords": ["coverage", "c", "cpp", "testing", "codegraph", "mcp"]
+}

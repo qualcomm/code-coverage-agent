@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     SPDX-License-Identifier: BSD-3-Clause-Clear -->
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>API Coverage</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◇</span>
+        <strong>API Coverage</strong>
+      </div>
+      <button id="new-analysis" class="text-button" type="button">New analysis</button>
+      <ol id="flow-steps" class="flow-steps" aria-label="Progress">
+        <li data-step="1"><span aria-hidden="true">1</span>Connect</li>
+        <li data-step="2"><span aria-hidden="true">2</span>Choose code</li>
+        <li data-step="3"><span aria-hidden="true">3</span>Confirm scope</li>
+        <li data-step="4"><span aria-hidden="true">4</span>Results</li>
+      </ol>
+      <div id="model-connection-status" class="model-connection-status" hidden>
+        <span class="connection-dot" aria-hidden="true"></span>
+        <span id="model-connection-label">Agent connected</span>
+      </div>
+      <div class="account-area">
+        <span id="session-label">Guest session</span>
+        <button id="account-button" class="button secondary small" type="button">Sign in</button>
+        <div id="account-menu" class="account-menu" hidden></div>
+      </div>
+    </header>
+
+    <main id="app-shell" class="app-shell">
+      <section class="agent-pane" aria-labelledby="agent-title">
+        <header class="pane-header">
+          <div>
+            <h1 id="agent-title">Start a coverage analysis</h1>
+            <p id="agent-subtitle"></p>
+          </div>
+          <span id="agent-status" class="status-pill neutral" hidden></span>
+        </header>
+
+        <div id="intake-start" class="start-panel">
+          <div id="setup-model-connection">
+          <section id="model-connection-card" class="setup-card connection-card">
+            <div class="setup-card-heading">
+              <span class="setup-step" aria-hidden="true">1</span>
+              <h3>Connect your Agent</h3>
+            </div>
+            <div id="model-connected-summary" class="connected-summary" hidden>
+              <span class="connected-mark" aria-hidden="true">✓</span>
+              <div>
+                <strong>Agent connected</strong>
+                <small id="model-connected-detail"></small>
+              </div>
+              <button id="model-change" class="button secondary small" type="button">Change</button>
+              <button id="model-disconnect" class="text-button danger" type="button">Disconnect</button>
+            </div>
+            <form id="model-connection-form">
+              <div class="provider-context">
+                <span>Provider</span>
+                <strong id="model-provider-name">Model service</strong>
+                <code id="model-provider-base-url">Loading…</code>
+              </div>
+              <label for="model-api-key">API Key</label>
+              <div class="model-key-row">
+                <input id="model-api-key" type="password" autocomplete="off" placeholder="Paste your API key" required />
+                <button id="model-load" class="button secondary" type="button">Load models</button>
+              </div>
+              <label for="model-name">Model</label>
+              <select id="model-name" required disabled>
+                <option value="">Enter a key, then load models</option>
+              </select>
+              <p id="model-catalog-status" class="model-catalog-status" aria-live="polite">The service will list the models available to this key.</p>
+              <p id="model-connection-error" class="error" hidden></p>
+              <p class="credential-note">The key stays in server memory for this session only. The Agent sees your messages and paths, never the source files.</p>
+              <p id="model-http-warning" class="credential-note warning" hidden>This page uses plain HTTP, so the key is sent unencrypted.</p>
+              <div class="model-connection-actions">
+                <button id="model-cancel-change" class="button secondary" type="button" hidden>Cancel</button>
+                <button id="model-connect" class="button primary" type="submit" disabled>Connect Agent</button>
+              </div>
+            </form>
+          </section>
+
+          </div>
+          <section id="known-inputs-card" class="setup-card known-inputs-card locked">
+            <div class="setup-card-heading">
+              <span class="setup-step" aria-hidden="true">2</span>
+              <h3>Choose the code</h3>
+            </div>
+            <p id="setup-lock-message" class="setup-lock-message">Connect the Agent above to unlock repository setup.</p>
+            <div class="workspace-root-card">
+              <span>Workspace Root</span>
+              <code id="workspace-root-value">Loading…</code>
+            </div>
+            <div id="recent-analyses" class="recent-analyses" hidden>
+              <span>Recent</span>
+              <div id="recent-list"></div>
+            </div>
+            <form id="intake-form" novalidate>
+              <label for="build-root">Build Root</label>
+              <div class="input-action">
+                <input id="build-root" autocomplete="off" placeholder="release-2026-09" required disabled />
+                <button id="browse-build-root" class="button secondary" type="button" disabled>Browse</button>
+              </div>
+
+              <label for="project-path">Project Path</label>
+              <div class="input-action">
+                <input id="project-path" autocomplete="off" placeholder="samples/ClientSDK" required disabled />
+                <button id="browse-project-path" class="button secondary" type="button" disabled>Browse</button>
+              </div>
+
+              <label for="test-path">Test Path</label>
+              <div class="input-action">
+                <input id="test-path" autocomplete="off" placeholder="samples/ClientSDK/tests" required disabled />
+                <button id="browse-test-path" class="button secondary" type="button" disabled>Browse</button>
+              </div>
+
+              <label for="target-api">Target API</label>
+              <textarea id="target-api" rows="3" placeholder="A header such as include/net_client.h, or describe the feature in your own words" required disabled></textarea>
+
+              <p id="form-error" class="error" hidden></p>
+              <button id="start-analysis" class="button primary wide" type="submit" disabled>Index the code and continue</button>
+            </form>
+          </section>
+        </div>
+
+        <div id="agent-workspace" class="agent-workspace" hidden>
+          <details id="known-information" class="known-card">
+            <summary>
+              <span><strong>Known information</strong><small id="known-summary"></small></span>
+              <span class="view-label">View</span>
+            </summary>
+            <dl id="known-details"></dl>
+          </details>
+
+          <section id="agent-activity" class="agent-activity working" aria-live="polite">
+            <div class="agent-activity-indicator" aria-hidden="true">
+              <span class="agent-activity-core"></span>
+            </div>
+            <div class="agent-activity-content">
+              <div class="agent-activity-meta">
+                <span id="agent-activity-label">Agent working</span>
+                <span id="agent-activity-elapsed">0s elapsed</span>
+              </div>
+              <strong id="agent-activity-title">Preparing repository analysis</strong>
+              <p id="agent-activity-detail">No action is needed — the Agent is still working.</p>
+              <div id="index-recovery" class="conversation-recovery" hidden>
+                <button id="retry-index" class="button primary small" type="button">Retry indexing</button>
+              </div>
+              <div id="conversation-recovery" class="conversation-recovery" hidden>
+                <button id="retry-conversation" class="button primary small" type="button">Retry conversation</button>
+                <button id="change-conversation-model" class="button secondary small" type="button">Change model</button>
+              </div>
+              <div id="result-actions" class="conversation-recovery" hidden>
+                <button id="change-target" class="button primary small" type="button">Change target API</button>
+              </div>
+            </div>
+          </section>
+
+          <div id="conversation" class="conversation" aria-live="polite"></div>
+
+          <section id="header-selection" class="selection-card" hidden aria-label="Selected headers">
+            <details>
+              <summary id="selected-header-summary">Selected headers</summary>
+              <ul id="selected-header-list"></ul>
+            </details>
+            <div class="selection-actions">
+              <button id="review-headers" class="button primary small" type="button">Review selected headers</button>
+              <button id="more-headers" class="button secondary small" type="button">Find more headers</button>
+            </div>
+          </section>
+
+          <section id="plan-card" class="plan-card" hidden>
+            <div class="plan-card-head">
+              <div>
+                <strong>Analysis scope is ready</strong>
+                <small id="plan-summary"></small>
+              </div>
+              <span class="ready-label">Ready</span>
+            </div>
+            <dl id="plan-overview" class="plan-overview"></dl>
+            <div id="plan-warnings" class="notice" hidden></div>
+            <div class="plan-api-preview">
+              <strong>APIs derived from these headers</strong>
+              <ul id="plan-api-samples"></ul>
+            </div>
+            <details class="plan-details">
+              <summary>Advanced: view technical Plan JSON</summary>
+              <pre id="plan-json"></pre>
+            </details>
+            <button id="confirm-plan" class="button primary" type="button">Confirm scope</button>
+          </section>
+
+          <form id="agent-form" class="composer">
+            <input id="agent-input" autocomplete="off" placeholder="Add context or answer the Agent…" />
+            <button class="button primary" type="submit">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="report-pane" aria-labelledby="report-title">
+        <header class="pane-header report-header">
+          <div>
+            <h1 id="report-title">Coverage analysis</h1>
+            <p id="report-subtitle">Static coverage of the exact APIs you confirm.</p>
+          </div>
+          <div class="report-actions">
+            <span id="report-status" class="status-pill waiting" hidden></span>
+            <button id="download-report" class="button secondary" type="button" hidden>Download results</button>
+            <button id="save-report" class="button primary" type="button" hidden>Save to Profile</button>
+          </div>
+        </header>
+        <div id="report-body" class="report-body" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <div id="directory-browser-backdrop" class="modal-backdrop" hidden>
+      <section class="directory-dialog" role="dialog" aria-modal="true" aria-labelledby="directory-browser-title">
+        <button id="directory-browser-close" class="modal-close" type="button" aria-label="Close">×</button>
+        <h2 id="directory-browser-title">Choose a directory</h2>
+        <p id="directory-browser-copy"></p>
+        <div class="browser-location">
+          <button id="directory-browser-up" class="button secondary small" type="button">Up</button>
+          <code id="directory-browser-path">Workspace Root</code>
+        </div>
+        <div id="directory-browser-list" class="directory-list"></div>
+        <button id="directory-browser-select" class="button primary wide" type="button">Use this folder</button>
+      </section>
+    </div>
+
+    <div id="auth-backdrop" class="modal-backdrop" hidden>
+      <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button id="auth-close" class="modal-close" type="button" aria-label="Close">×</button>
+        <div class="auth-mark">CC</div>
+        <h2 id="auth-title">Log in to save</h2>
+        <p id="auth-copy">Your current analysis stays open. Signing in is only required to save this report to your Profile.</p>
+        <div class="auth-tabs">
+          <button id="login-tab" type="button" class="active">Log in</button>
+          <button id="register-tab" type="button">Register</button>
+        </div>
+        <form id="auth-form">
+          <div id="display-name-group" hidden>
+            <label for="display-name">Display name</label>
+            <input id="display-name" autocomplete="name" />
+          </div>
+          <label for="username">Username</label>
+          <input id="username" autocomplete="username" required />
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+          <div id="confirm-password-group" hidden>
+            <label for="confirm-password">Confirm password</label>
+            <input id="confirm-password" type="password" autocomplete="new-password" />
+          </div>
+          <p id="auth-error" class="error" hidden></p>
+          <button id="auth-submit" class="button primary wide" type="submit">Log in</button>
+        </form>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="model-dialog" class="model-dialog" aria-label="Agent connection">
+      <button id="model-dialog-close" class="text-button" type="button">Close</button>
+      <div id="model-dialog-content"></div>
+    </dialog>
+    <script src="/assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/todogroup/repolinter/master/rulesets/schema.json",
+  "version": 2,
+  "extends": "https://raw.githubusercontent.com/qualcomm/.github/dea39d51ddf8f1a982a31c69fd3065ab0e58725f/repolint.json",
+  "axioms": {},
+  "rules": {
+    "python-package-metadata-exists": {
+      "rule": {
+        "type": "file-existence",
+        "options": { "globsAny": ["pyproject.toml", "setup.py", "requirements.txt"] }
+      },
+      "policyInfo": "Python package metadata is declared in pyproject.toml."
+    },
+    "javascript-package-metadata-exists": {
+      "rule": {
+        "type": "file-existence",
+        "options": { "globsAny": ["pyproject.toml", "package.json"] }
+      },
+      "policyInfo": "The dependency-free browser assets ship as Python package data; there is no npm package."
+    },
+    "java-package-metadata-exists": {
+      "level": "off",
+      "policyInfo": "Java files are synthetic call-graph fixtures under tests/fixtures, not a Java package. Source licensing checks still cover them."
+    },
+    "rust-package-metadata-exists": {
+      "level": "off",
+      "policyInfo": "Rust files are synthetic call-graph fixtures under tests/fixtures, not a Rust crate. Source licensing checks still cover them."
+    }
+  }
+}

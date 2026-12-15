@@ -1,38 +1,33 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: Report a reproducible CodeCoverageAgent problem
 title: ''
 labels: ''
 assignees: ''
-
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+## What happened?
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+Describe the expected and observed behavior.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Reproduction
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+Give the command or MCP/Web steps. Use a minimal synthetic C/C++ project if
+source is needed; do not attach customer or proprietary source.
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
+## Environment
 
-**Smartphone (please complete the following information):**
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
+- CodeCoverageAgent version or commit:
+- Operating system:
+- Python and CodeGraph versions:
+- Interface (CLI, MCP client, or Web browser):
+- Relevant configuration, with credentials and private endpoints removed:
 
-**Additional context**
-Add any other context about the problem here.
+## Evidence
+
+Include a small redacted error or report excerpt and the affected API
+signature if relevant. Do not attach API keys, session cookies, runtime
+databases, CodeGraph databases, or model transcripts.
+
+For a non-public security vulnerability, use [SECURITY.md](../../SECURITY.md)
+instead of a public issue.

@@ -1,0 +1,17 @@
+.git
+.github
+.playwright-cli
+.pytest_cache
+.ruff_cache
+.venv
+agent-data
+backups
+build
+dist
+deploy/certs
+output
+work
+*.egg-info
+__pycache__
+*.py[cod]
+.env

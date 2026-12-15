@@ -1,6 +1,12 @@
-# List of workflows and actions
-This folder contains workflows that are helpful for maintaining a smooth and secure development process. The workflows should be enabled for open-source projects.
+# Workflows
 
-Workflows:
-1. `qcom-preflight-checks.yml` - This workflow runs several preflight checks, including copyight, email, repolinter, and security checks.  See [qualcomm/qcom-actions](https://github.com/qualcomm/qcom-actions)
-2. `stale-issues.yaml` - This workflow will run daily and mark inactive Issues and PRs as stale with a comment and a label. It's currently configured to mark PRs and Issues as stale after 30 days. PRs are then auto-closed after an additional 5 days of inactivity. Adjust this workflow as needed.
+- `test.yml` runs on every push and pull request. A Linux job runs lint,
+  compile and shell checks, the Python and Node tests, the package and image
+  builds, Compose validation, and installs and uninstalls an installer
+  package. A Windows job runs the Python and Node tests and the installer.
+- `qcom-preflight-checks.yml` runs on pull requests, pushes to `main`, and on
+  demand. It calls Qualcomm's reusable preflight workflow, which checks
+  repository conventions, copyright and license markings, commit email
+  identity, Semgrep findings, and dependency changes.
+
+See [CONTRIBUTING.md](../../CONTRIBUTING.md) for running the checks locally.

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "codecoverage": {
+      "command": "codecoverage-agent",
+      "args": ["mcp"]
+    }
+  }
+}

@@ -1,0 +1,157 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # The [mcp] extra makes the MCP server tests run instead of skipping.
+      - run: python -m pip install -e ".[dev,mcp]"
+      - run: ruff check src tests scripts packaging
+      - run: ruff format --check src tests scripts packaging
+      - run: python -m compileall -q src tests scripts packaging
+      - run: sh -n deploy/deploy.sh
+      - run: sh -n packaging/install.sh
+      - run: python -m pytest -q
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: node --test tests/web/*.test.cjs
+      - run: codecoverage-agent --help
+      - name: Doctor accepts the installation but not a missing CodeGraph
+        run: python scripts/ci_doctor.py "$RUNNER_TEMP/doctor-data"
+      - run: python -m build
+      - name: Install, check and uninstall from an installer package
+        run: |
+          set -eu
+          python scripts/build_installer.py --platform linux-x64 \
+            --wheel dist/codecoverage_agent-*.whl --output "$RUNNER_TEMP/installers"
+          tar -xzf "$RUNNER_TEMP"/installers/codecoverage-agent-*-linux-x64.tar.gz -C "$RUNNER_TEMP"
+          package=$(echo "$RUNNER_TEMP"/codecoverage-agent-*-linux-x64)
+          sh "$package/install.sh" --prefix "$RUNNER_TEMP/cca" --bin-dir "$RUNNER_TEMP/cca-bin"
+          "$RUNNER_TEMP/cca-bin/codecoverage-agent" doctor
+          sh "$package/install.sh" --prefix "$RUNNER_TEMP/cca" --uninstall
+          test ! -e "$RUNNER_TEMP/cca"
+          test ! -e "$RUNNER_TEMP/cca-bin/codecoverage-agent"
+      - name: Build container image
+        run: docker build --tag codecoverage-agent:test .
+      - name: Validate Compose configuration
+        env:
+          WORKSPACE_ROOT: ${{ github.workspace }}/tests/fixtures
+          CODEGRAPH_HOME: ${{ github.workspace }}/work/fake-codegraph
+          APP_UID: 1000
+          APP_GID: 1000
+        run: docker compose -f compose.yaml config >/dev/null
+      - name: Verify distribution contents
+        run: |
+          python - <<'PY'
+          import glob
+          import subprocess
+          import tarfile
+          import zipfile
+
+          wheel = glob.glob("dist/*.whl")
+          sdist = glob.glob("dist/*.tar.gz")
+          assert len(wheel) == 1, wheel
+          assert len(sdist) == 1, sdist
+
+          with zipfile.ZipFile(wheel[0]) as archive:
+              names = archive.namelist()
+              licenses = [name for name in names if name.endswith("/LICENSE.txt")]
+              assert len(licenses) == 1, licenses
+              license_text = archive.read(licenses[0]).decode()
+              assert "The Clear BSD License" in license_text
+              assert "NO EXPRESS OR IMPLIED LICENSES" in license_text
+              metadata = [name for name in names if name.endswith(".dist-info/METADATA")]
+              assert len(metadata) == 1, metadata
+              assert "License-Expression: BSD-3-Clause-Clear" in archive.read(metadata[0]).decode()
+              for document in (
+                  "CODE-OF-CONDUCT.md", "CONTRIBUTING.md", "SECURITY.md",
+                  "THIRD_PARTY_NOTICES.md",
+              ):
+                  assert any(name.endswith("/" + document) for name in names), document
+              entry_point_files = [
+                  name for name in archive.namelist()
+                  if name.endswith(".dist-info/entry_points.txt")
+              ]
+              assert len(entry_point_files) == 1, entry_point_files
+              entry_points = archive.read(entry_point_files[0]).decode()
+              assert entry_points.strip() == (
+                  "[console_scripts]\n"
+                  "codecoverage-agent = codecoverage_agent.cli:main"
+              )
+
+          with tarfile.open(sdist[0]) as archive:
+              names = archive.getnames()
+              for document in (
+                  "LICENSE.txt", "CODE-OF-CONDUCT.md", "CONTRIBUTING.md",
+                  "SECURITY.md", "THIRD_PARTY_NOTICES.md",
+              ):
+                  assert any(name.endswith("/" + document) for name in names), document
+              for private_dir in (".git", ".claude", ".env"):
+                  assert not any(private_dir in name.split("/") for name in names)
+              members = {name.partition("/")[2] for name in names}
+              test_and_image_sources = subprocess.check_output(
+                  ["git", "ls-files", "-z", "tests", "docs/assets"], text=True
+              ).split("\0")
+              missing = set(filter(None, test_and_image_sources)) - members
+              assert not missing, sorted(missing)
+              assert any(name.endswith("/Dockerfile") for name in names)
+              assert any(name.endswith("/compose.yaml") for name in names)
+              assert any(name.endswith("/deploy/deploy.sh") for name in names)
+              assert any(name.endswith("/docs/architecture.md") for name in names)
+              assert any(name.endswith("/tests/web/test_app.py") for name in names)
+              assert any(name.endswith("/scripts/verify_codegraph.py") for name in names)
+              assert any(name.endswith("/packaging/install.py") for name in names)
+              assert any(name.endswith("/plugin/.mcp.json") for name in names)
+              assert any(name.endswith("/.claude-plugin/marketplace.json") for name in names)
+          PY
+
+  windows:
+    # MCP clients mostly start the server on developer workstations, so the
+    # stdio server, detached workers and path handling are tested on Windows too.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev,mcp]"
+      - run: python -m compileall -q src tests scripts packaging
+      - run: python -m pytest -q
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: node --test tests/web/*.test.cjs
+      - run: codecoverage-agent --help
+      - name: Doctor accepts the installation but not a missing CodeGraph
+        run: python scripts/ci_doctor.py "$RUNNER_TEMP/doctor-data"
+      - name: Install, check and uninstall from an installer package
+        shell: pwsh
+        run: |
+          python scripts/build_installer.py --platform win32-x64 --output "$env:RUNNER_TEMP\installers"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $archive = Get-ChildItem "$env:RUNNER_TEMP\installers\codecoverage-agent-*-win32-x64.zip"
+          Expand-Archive $archive.FullName -DestinationPath $env:RUNNER_TEMP
+          $package = Join-Path $env:RUNNER_TEMP $archive.BaseName
+          $prefix = Join-Path $env:RUNNER_TEMP 'cca'
+          & "$package\install.cmd" --prefix $prefix --no-modify-path
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$prefix\bin\codecoverage-agent.exe" doctor
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$package\install.cmd" --prefix $prefix --uninstall
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Test-Path $prefix) { throw "$prefix is still there" }

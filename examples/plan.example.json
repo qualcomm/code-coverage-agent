@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "plan/2.0",
+  "planId": "example-plan",
+  "project": {
+    "projectRoot": "/absolute/path/to/project",
+    "productPaths": [
+      "src"
+    ],
+    "testPaths": [
+      "tests"
+    ]
+  },
+  "graph": {
+    "codegraphVersion": "1.6.2",
+    "dbPath": "/absolute/path/to/agent-data/snapshots/snapshot-id.db",
+    "dbHash": "replace-with-codegraph-sha256",
+    "sourceCommit": "replace-with-source-commit",
+    "snapshotId": "replace-with-intake-snapshot-id"
+  },
+  "target": {
+    "apis": [
+      {
+        "nodeId": "replace-with-codegraph-node-id",
+        "name": "Api_open",
+        "qualifiedName": "example::Api_open",
+        "signature": "int example::Api_open(int)",
+        "filePath": "src/example.cpp"
+      }
+    ],
+    "headers": [
+      "src/example.hpp"
+    ]
+  },
+  "analysisOptions": {
+    "defines": {},
+    "includeDisabled": false,
+    "currentBuildOnly": false,
+    "maxDepth": 12,
+    "maxWrapperFunctionLines": 500
+  },
+  "healthCheck": {
+    "status": "ok",
+    "blockers": [],
+    "warnings": []
+  },
+  "confirmation": {
+    "confirmedByProfileId": "example-profile",
+    "confirmedAt": "2026-09-10T00:00:00Z",
+    "planHash": "replace-with-confirmed-plan-hash"
+  },
+  "createdBy": {
+    "profileId": "example-profile",
+    "projectId": "example-project",
+    "sessionId": "example-intake",
+    "runId": "example-run"
+  },
+  "source": {
+    "buildRoot": "/absolute/path/to/project",
+    "files": {
+      "src/example.hpp": "0000000000000000000000000000000000000000000000000000000000000000",
+      "src/example.cpp": "1111111111111111111111111111111111111111111111111111111111111111",
+      "tests/example_test.cpp": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  },
+  "provenance": {}
+}

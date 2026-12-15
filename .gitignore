@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+dist/
+build/
+# A failed setuptools sdist build may leave its temporary release tree here.
+/codecoverage_agent-*/
+*.egg-info/
+.env
+backups/
+.DS_Store
+
+# Local validation and scratch artifacts
+/.playwright-cli/
+/output/playwright/
+/work/
+
+# Runtime state and generated CodeGraph data
+agent-data/
+agent.db
+agent.db-*
+.codegraph/
+
+# Local tool settings and caches are not distribution inputs.
+/.claude/
+.ruff_cache/
