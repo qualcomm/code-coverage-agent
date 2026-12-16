@@ -218,9 +218,9 @@ changing their lifecycle. `coverage` does not import `reports`: the Web server
 connects them through a completion hook. The coverage implementation does not
 read profile memory, import intake internals, or change intake lifecycle
 state. Coverage run status is owned by `coverage`; the intake session remains
-`CONFIRMED` after the plan is frozen. Remote wrapper adjudication is optional,
+`CONFIRMED` after the plan is frozen. Wrapper adjudication is optional,
 off by default, and never used by the MCP server; see
-[Configuration](configuration.md#remote-wrapper-adjudication).
+[Configuration](configuration.md#wrapper-adjudication).
 
 ## Developer notes
 

@@ -142,7 +142,7 @@ flowchart LR
 
 - MCP modes: the agent runs on the machine with the code, uploads nothing and calls no model. Your AI assistant sees what the tools return (paths, API names, signatures, call chains) and any file it opens itself.
 - Web application: the Intake Agent sends the QGENIE model service your messages, the path settings and the candidate header paths, not source files. Reports are written on the server without a model. Only when you ask for test suggestions are source excerpts sent: at most 40,000 characters in total, for the APIs you selected. Your API key is kept in server memory for your browser session only.
-- Remote wrapper adjudication is optional, off by default and never used in MCP. When enabled, it sends source excerpts to the QGENIE model service; it only adds an explanatory wrapper status and never changes the coverage result. See [Configuration](docs/configuration.md#remote-wrapper-adjudication).
+- Wrapper adjudication is optional, off by default and never used in MCP. It compares an untested API with a tested one in the same project that calls the same code. When enabled, it sends source excerpts of both to the QGENIE model service; it only adds an explanatory wrapper status and never changes the coverage result. See [Configuration](docs/configuration.md#wrapper-adjudication).
 
 ## Development
 

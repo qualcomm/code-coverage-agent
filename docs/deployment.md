@@ -169,9 +169,9 @@ container memory for that browser's guest session; see
 [Interactive Intake Agent](configuration.md#interactive-intake-agent) for what
 is stored and sent.
 
-Remote wrapper adjudication is optional and off by default. To enable it, set
+Wrapper adjudication is optional and off by default. To enable it, set
 these values in `.env` and run `./deploy/deploy.sh up` again; see
-[Remote wrapper adjudication](configuration.md#remote-wrapper-adjudication):
+[Wrapper adjudication](configuration.md#wrapper-adjudication):
 
 ```dotenv
 ENABLE_AGENT=true

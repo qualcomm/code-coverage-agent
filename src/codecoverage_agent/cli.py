@@ -140,9 +140,9 @@ def _add_agent_arguments(parser: argparse.ArgumentParser) -> None:
         action=argparse.BooleanOptionalAction,
         default=None,
         help=(
-            "Ask a remote model to judge wrapper functions, sending their code context "
-            "to --model-base-url. Off by default. Unrelated to the Web Intake Agent, "
-            "which uses --model-service-url."
+            "Ask the model service whether untested wrapper APIs match tested ones, "
+            "sending their source to --model-base-url. Off by default. Unrelated to "
+            "the Web Intake Agent, which uses --model-service-url."
         ),
     )
     parser.add_argument(

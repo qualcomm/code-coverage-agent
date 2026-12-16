@@ -6,7 +6,7 @@ starts the server on the machine that holds the code. The server reads the
 source, runs CodeGraph and analyzes coverage there.
 
 The server uploads nothing and calls no model. Your own AI assistant suggests
-the headers, you confirm them, and the analysis is deterministic; the remote
+the headers, you confirm them, and the analysis is deterministic; the
 wrapper adjudication the Web application can enable is never used here. The
 assistant does see what the tools return (paths, API names, signatures, call
 chains) and any file it reads with its own tools, as in any other session.

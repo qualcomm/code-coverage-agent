@@ -91,13 +91,14 @@ computed name, still break the path.
 
 ## Wrapper status
 
-For some `not_covered` targets, the analyzer gathers deterministic evidence
-about a tested wrapper and the API it wraps. Optional remote wrapper
-adjudication can then ask the QGENIE model service whether the two are
-equivalent and record the answer as `wrapper_status`: equivalent, not
-equivalent, unresolved, or an execution status such as not evaluated. It is off
-by default, and the MCP server never uses it; see
-[Remote wrapper adjudication](configuration.md#remote-wrapper-adjudication).
+Some `not_covered` targets are wrappers in the same project as a covered API:
+the target calls the covered API, or both call the same project function. For
+these, the analyzer gathers deterministic evidence from the call graph and the
+source. Optional wrapper adjudication can then ask the QGENIE model service
+whether the target is equivalent to the covered API and record the answer as
+`wrapper_status`: equivalent, not equivalent, unresolved, or an execution
+status such as not evaluated. It is off by default, and the MCP server never
+uses it; see [Wrapper adjudication](configuration.md#wrapper-adjudication).
 
 Wrapper status is explanatory evidence only. It never changes the coverage
 result, the numerator or the denominator. Neither do
