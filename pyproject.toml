@@ -45,7 +45,7 @@ Changelog = "https://github.com/qualcomm/code-coverage-agent/blob/main/CHANGELOG
 [project.optional-dependencies]
 dev = ["build>=1,<2", "pytest>=9.0.3,<10", "ruff>=0.15,<1"]
 # The stdio MCP server (`codecoverage-agent mcp`); the Web and CLI do not need it.
-mcp = ["mcp>=1.30,<2"]
+mcp = ["mcp>=1.30,<3"]
 
 [project.scripts]
 codecoverage-agent = "codecoverage_agent.cli:main"
