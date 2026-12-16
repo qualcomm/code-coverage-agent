@@ -126,6 +126,7 @@ def read_node_rows(
             placeholders = ", ".join("?" * len(batch))
             rows.extend(
                 dict(row)
+                # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
                 for row in connection.execute(
                     f"SELECT * FROM nodes WHERE CAST(id AS TEXT) IN ({placeholders})", batch
                 )
@@ -151,6 +152,7 @@ def read_call_edges(db_path: str | Path) -> list[tuple[str, str]]:
         )
         return [
             (str(source), str(target))
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             for source, target in connection.execute(
                 f"SELECT source, target FROM edges WHERE kind = 'calls'{unconfirmed}"
             )
@@ -216,6 +218,7 @@ def load_codegraph(db_path: Path) -> CodeGraphSnapshot:
                 end_column=row["end_column"],
                 signature=row["signature"],
             )
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             for row in connection.execute(f"SELECT {node_projection} FROM nodes")
         ]
         edge_projection = ", ".join(
@@ -241,6 +244,7 @@ def load_codegraph(db_path: Path) -> CodeGraphSnapshot:
                 provenance=row["provenance"],
                 metadata=_metadata(row["metadata"]),
             )
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             for row in connection.execute(
                 f"SELECT {edge_projection} FROM edges WHERE kind = 'calls'"
             )

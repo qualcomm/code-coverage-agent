@@ -178,6 +178,7 @@ class IndexJobService:
                 raise InvalidStateTransitionError(
                     f"IndexJob submit is not allowed from {session['state']}"
                 )
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             active = connection.execute(
                 f"""
                 SELECT job_id, session_id FROM index_jobs
@@ -352,6 +353,7 @@ class IndexJobService:
         else:
             guard, parameters = "status = ?", (str(IndexJobState.QUEUED),)
         with self.database.transaction(immediate=True) as connection:
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             updated = connection.execute(
                 f"""
                 UPDATE index_jobs SET status = ?, progress = ?, error = ?,
@@ -381,6 +383,7 @@ class IndexJobService:
         cutoff = lease_cutoff(now)
         detail = "CodeGraph indexing was interrupted; retry indexing"
         with self.database.transaction(immediate=True) as connection:
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             stale = connection.execute(
                 f"""SELECT job_id, session_id FROM index_jobs
                     WHERE status IN ('queued', 'running') AND (

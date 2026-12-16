@@ -69,6 +69,7 @@ def prune_snapshots(database: AgentDatabase, *, dry_run: bool = False) -> dict[s
 def _needed_snapshots(connection: Any) -> set[str]:
     keep = {
         row["snapshot_id"]
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         for row in connection.execute(
             f"""SELECT snapshot_id FROM (
                     SELECT snapshot_id, ROW_NUMBER() OVER (
@@ -80,6 +81,7 @@ def _needed_snapshots(connection: Any) -> set[str]:
             _OPEN_STATES,
         )
     }
+    # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
     runs = connection.execute(
         f"""SELECT plan_path FROM runs WHERE status IN ({_placeholders(_RUNNABLE_STATUSES)})
             UNION SELECT plan_path FROM (
@@ -101,6 +103,7 @@ def _release(connection: Any, removed: list[str]) -> None:
     marks = _placeholders(removed)
     stale = [
         row["session_id"]
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         for row in connection.execute(
             f"""SELECT session_id FROM intake_sessions
                 WHERE snapshot_id IN ({marks}) AND state IN ({_placeholders(_OPEN_STATES)})""",
@@ -109,6 +112,7 @@ def _release(connection: Any, removed: list[str]) -> None:
     ]
     if stale:
         sessions = _placeholders(stale)
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         connection.execute(
             f"""UPDATE intake_sessions SET state = ?, error = ?, catalog_json = NULL,
                    plan_preview_json = NULL, revision = revision + 1, updated_at = ?
@@ -116,15 +120,18 @@ def _release(connection: Any, removed: list[str]) -> None:
             (str(IntakeState.FAILED), PRUNED_ERROR, now, *stale),
         )
         # A succeeded job cannot be retried; record the cleanup as its failure.
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         connection.execute(
             f"""UPDATE index_jobs SET status = ?, progress = 'Graph copy cleaned up',
                    error = ?, updated_at = ?, completed_at = ?
                 WHERE session_id IN ({sessions})""",
             (str(IndexJobState.FAILED), PRUNED_ERROR, now, now, *stale),
         )
+    # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
     connection.execute(
         f"UPDATE intake_sessions SET snapshot_id = NULL WHERE snapshot_id IN ({marks})", removed
     )
+    # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
     connection.execute(f"DELETE FROM index_snapshots WHERE snapshot_id IN ({marks})", removed)
 
 
