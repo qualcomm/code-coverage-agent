@@ -312,6 +312,7 @@ class ReportService:
             return
         if actors:
             placeholders = ",".join("?" for _ in actors)
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             saved = connection.execute(
                 f"""
                 SELECT 1 FROM saved_reports

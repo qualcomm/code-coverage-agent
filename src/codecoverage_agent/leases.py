@@ -52,6 +52,7 @@ def prune_expired_workers(connection: sqlite3.Connection, cutoff: str) -> None:
 def has_live_worker(database: AgentDatabase, role: str, subject_id: str) -> bool:
     """Whether a live process of ``role`` is working on ``subject_id``."""
     with database.connect() as connection:
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         row = connection.execute(
             f"""SELECT 1 FROM workers WHERE role = :role AND subject_id = :subject
                 AND worker_id IN ({LIVE_WORKER_IDS})""",

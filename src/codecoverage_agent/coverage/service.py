@@ -212,6 +212,7 @@ class CoverageAnalysisService:
         cutoff = lease_cutoff(now)
         detail = "Coverage analysis was interrupted; retry the Run"
         with self.database.transaction(immediate=True) as connection:
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             updated = connection.execute(
                 f"""
                 UPDATE runs SET status = 'failed', error = :detail, completed_at = :now

@@ -135,13 +135,14 @@ def _copy_call_graph(database: Path, temporary: Path, bridges: Sequence[BridgeEd
     try:
         destination.execute("ATTACH DATABASE ? AS graph", (str(database),))
         nodes = ", ".join(
-            f'"{column}"' for column in node_columns if column not in VOLATILE_NODE_COLUMNS
+            _identifier(column) for column in node_columns if column not in VOLATILE_NODE_COLUMNS
         )
         edges = ", ".join(
             ([] if "id" in edge_columns else ["rowid AS id"])
-            + [f'"{column}"' for column in edge_columns]
+            + [_identifier(column) for column in edge_columns]
         )
         edge_order = "id" if "id" in edge_columns else "rowid"
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         destination.execute(f"CREATE TABLE nodes AS SELECT {nodes} FROM graph.nodes ORDER BY id")
         destination.execute(
             f"CREATE TABLE edges AS SELECT {edges} FROM graph.edges "
@@ -150,6 +151,7 @@ def _copy_call_graph(database: Path, temporary: Path, bridges: Sequence[BridgeEd
         if bridges:
             for column in ("line", "provenance", "metadata"):
                 if column not in edge_columns:
+                    # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
                     destination.execute(f'ALTER TABLE edges ADD COLUMN "{column}"')
             destination.executemany(
                 "INSERT INTO edges(id, source, target, kind, line, provenance, metadata) "
@@ -170,6 +172,11 @@ def _copy_call_graph(database: Path, temporary: Path, bridges: Sequence[BridgeEd
         destination.execute("DETACH DATABASE graph")
     finally:
         destination.close()
+
+
+def _identifier(name: str) -> str:
+    """Quote a column name read from the CodeGraph database for use in SQL."""
+    return '"' + name.replace('"', '""') + '"'
 
 
 def freeze_graph(

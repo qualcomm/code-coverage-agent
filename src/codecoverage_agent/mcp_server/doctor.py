@@ -123,6 +123,7 @@ def _database(db_path: Path) -> dict[str, Any]:
                         f"{SCHEMA_VERSION}. Use a new --data-dir."
                     ),
                 }
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             workers = connection.execute(
                 f"""SELECT role, subject_id, pid, heartbeat_at FROM workers
                     WHERE worker_id IN ({LIVE_WORKER_IDS}) ORDER BY started_at""",

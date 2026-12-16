@@ -90,6 +90,12 @@ repository conventions, source markings, commit identity, Semgrep findings, and
 dependency changes. Resolve actionable failures before requesting a merge; do
 not weaken a check to hide a defect.
 
+Semgrep's SQLAlchemy raw-query rule also matches `sqlite3` queries. A query
+that interpolates only `?` placeholders or fixed SQL fragments, with every value
+passed as a parameter, carries a `# nosemgrep:` comment naming that rule on the
+line before. Never interpolate a value, and never suppress a rule for a whole
+file or the whole repository.
+
 ## Installer packages
 
 `scripts/build_installer.py` builds one installer package per CodeGraph

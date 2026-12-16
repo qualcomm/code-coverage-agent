@@ -42,6 +42,7 @@ class IntakeWorkspace:
         states = tuple(str(state) for state in self._RESUMABLE_STATES)
         placeholders = ", ".join("?" for _ in states)
         with self.database.connect() as connection:
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             session_rows = connection.execute(
                 f"""
                 SELECT
