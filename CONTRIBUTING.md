@@ -90,11 +90,14 @@ repository conventions, source markings, commit identity, Semgrep findings, and
 dependency changes. Resolve actionable failures before requesting a merge; do
 not weaken a check to hide a defect.
 
-Semgrep's SQLAlchemy raw-query rule also matches `sqlite3` queries. A query
+Semgrep's SQLAlchemy raw-query rule also matches `sqlite3` queries, and its
+Python 3.7 `importlib.resources` rule does not apply to Python 3.11. A query
 that interpolates only `?` placeholders or fixed SQL fragments, with every value
 passed as a parameter, carries a `# nosemgrep:` comment naming that rule on the
-line before. Never interpolate a value, and never suppress a rule for a whole
-file or the whole repository.
+line before. The shared preflight check still fails on suppressed findings in an
+internal repository, so `qcom-preflight-checks.yml` also excludes these two
+rules. Semgrep therefore no longer reports new interpolated queries: review
+each one by hand, never interpolate a value, and never exclude another rule.
 
 ## Installer packages
 
