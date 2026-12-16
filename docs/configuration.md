@@ -135,14 +135,18 @@ command line never make this call. Details are in
 The Markdown report needs no model: the Web server generates it from
 `coverage.json` as soon as the analysis completes, without an open browser.
 
-## Remote wrapper adjudication
+## Wrapper adjudication
 
-Remote wrapper adjudication is optional, off by default, and available only to
-the Web application and the command line; the MCP server never uses it. For a
-`not_covered` API with a tested wrapper, it asks the QGENIE model service
-whether the wrapper is equivalent to the API it wraps, and sends source
-excerpts of both. The answer is recorded as `wrapper_status`, explanatory
-evidence that never changes the coverage result
+Wrapper adjudication is optional, off by default, and available only to the
+Web application and the command line; the MCP server never uses it. It looks
+at wrappers inside the analyzed project: a `not_covered` API that calls a
+covered API, or calls the same project function as a covered API. For example,
+`Net_send` and `Net_sendAll` may both forward to an internal `net_write`, and
+only `Net_sendAll` has a test. The analyzer finds these pairs in the call graph
+and collects their source locally. With adjudication enabled, it sends source
+excerpts of both functions to the QGENIE model service and asks whether the
+untested API is equivalent to the tested one. The answer is recorded as
+`wrapper_status`, explanatory evidence that never changes the coverage result
 ([Wrapper status](coverage-concepts.md#wrapper-status)). Without
 `--enable-agent`, wrapper requests are prepared locally and stay unresolved.
 Despite their names, `--enable-agent` and `COVERAGE_AGENT_ENABLE_AGENT` control

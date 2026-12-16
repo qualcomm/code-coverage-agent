@@ -1040,7 +1040,7 @@ def adjudicate_bundles(
         if not api_key:
             missing.append("COVERAGE_AGENT_API_KEY")
         if missing:
-            raise RuntimeError("Remote wrapper adjudication requires " + ", ".join(missing))
+            raise RuntimeError("Wrapper adjudication requires " + ", ".join(missing))
 
     rate_limiter = _RequestRateLimiter(options.request_interval_ms)
     tool_budget = _ToolBudget(options.max_tool_candidates, options.max_total_tool_calls)

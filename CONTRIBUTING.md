@@ -56,7 +56,7 @@ the contribution and its checks before merging.
   `test_gaps`, `memory`, `identity`, `web`, or `mcp_server`. See
   [Architecture](docs/architecture.md) for module boundaries.
 - Keep `plan/2.0` as the interface between intake and coverage analysis.
-- Keep remote wrapper adjudication optional and off by default. The MCP server
+- Keep wrapper adjudication optional and off by default. The MCP server
   does not call a model.
 - Preserve third-party notices and add the applicable copyright and SPDX
   markings to new source files.
