@@ -15,13 +15,6 @@ jobs:
     uses: qualcomm/qcom-reusable-workflows/.github/workflows/reusable-qcom-preflight-checks-orchestrator.yml@420e79d46d2eda17892a1fe882f22cc935d337e2 # v2.0.18
     with:
       enable-semgrep-scan: true
-      # The shared check fails on nosemgrep-suppressed findings while the
-      # repository is internal, so the two reviewed rules are excluded.
-      # See CONTRIBUTING.md.
-      semgrep-cli-options: >-
-        --config auto --config reusable-workflows/semgrep_rules/rules.yaml
-        --exclude-rule python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
-        --exclude-rule python.lang.compatibility.python37.python37-compatibility-importlib2
       enable-dependency-review: true
       enable-repolinter-check: true
       enable-copyright-license-check: true

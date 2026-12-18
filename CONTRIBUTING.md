@@ -94,10 +94,8 @@ Semgrep's SQLAlchemy raw-query rule also matches `sqlite3` queries, and its
 Python 3.7 `importlib.resources` rule does not apply to Python 3.11. A query
 that interpolates only `?` placeholders or fixed SQL fragments, with every value
 passed as a parameter, carries a `# nosemgrep:` comment naming that rule on the
-line before. The shared preflight check still fails on suppressed findings in an
-internal repository, so `qcom-preflight-checks.yml` also excludes these two
-rules. Semgrep therefore no longer reports new interpolated queries: review
-each one by hand, never interpolate a value, and never exclude another rule.
+line before. Never interpolate a value into SQL, and do not suppress findings
+from other rules.
 
 ## Installer packages
 
