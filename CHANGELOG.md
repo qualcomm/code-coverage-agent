@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The `mcp` extra now requires the MCP Python SDK 2.4 or later (`mcp>=2.4,<3`).
+  The server reports the package version, and it reads the client's roots on
+  both the 2025 protocol versions and 2026-07-28.
+- A client that declares roots but fails to list them now fails the tool call
+  with its error, instead of falling back to the server's working directory.
+
 ## 0.6.0 — initial public release
 
 - Static API coverage of C and C++ projects: for each public function declared

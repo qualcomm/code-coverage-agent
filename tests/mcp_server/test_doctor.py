@@ -18,7 +18,7 @@ from codecoverage_agent.leases import WorkerLease
 from codecoverage_agent.mcp_server import doctor
 
 CODEGRAPH_OK = {"ok": True, "version": "1.6.2", "expectedVersion": "1.6.2"}
-MCP_OK = {"ok": True, "version": "1.30.0"}
+MCP_OK = {"ok": True, "version": "2.4.0"}
 REAL_MCP_CHECK = doctor._mcp
 
 
