@@ -13,10 +13,11 @@ from typing import Annotated, Any, Callable, TypeVar
 
 import anyio
 from mcp import types
-from mcp.server.fastmcp import Context, FastMCP
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver import Context, ListRoots, MCPServer, Resolve
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
+from .. import __version__
 from ..errors import PathValidationError
 from ..security import redact_log_text
 from .paths import ProjectRoot, path_from_uri, resolve_project_root
@@ -62,10 +63,25 @@ _PROJECT_ROOT = Annotated[
 ]
 
 
-def build_server(tools: CoverageTools, cwd: Path | None = None) -> FastMCP:
+async def _ask_for_roots(ctx: Context) -> ListRoots | None:
+    """Ask for the client's workspace roots, if it declares any."""
+    capabilities = ctx.client_capabilities
+    if capabilities is None or capabilities.roots is None:
+        return None
+    return ListRoots()
+
+
+# Filled by the SDK, not the model: a mid-call roots/list request on 2025 protocol
+# versions, a multi-round-trip tool call on 2026-07-28.
+_ROOTS = Annotated[types.ListRootsResult | None, Resolve(_ask_for_roots)]
+
+
+def build_server(tools: CoverageTools, cwd: Path | None = None) -> MCPServer:
     working_directory = Path(cwd or Path.cwd())
     # Naming the host tells two connected servers apart before any tool is called.
-    server = FastMCP("codecoverage-agent", instructions=INSTRUCTIONS.format(host=host()))
+    server = MCPServer(
+        "codecoverage-agent", instructions=INSTRUCTIONS.format(host=host()), version=__version__
+    )
 
     async def call(function: Callable[..., T], *args: Any, **kwargs: Any) -> T:
         try:
@@ -76,9 +92,11 @@ def build_server(tools: CoverageTools, cwd: Path | None = None) -> FastMCP:
             LOGGER.debug("Tool call failed", exc_info=True)
             raise ToolError(f"{type(error).__name__}: {redact_log_text(error)}") from error
 
-    async def root_for(ctx: Context, project_root: str | None) -> ProjectRoot:
-        roots = await _client_roots(ctx)
-        return await call(resolve_project_root, project_root, roots, working_directory)
+    async def root_for(
+        roots: types.ListRootsResult | None, project_root: str | None
+    ) -> ProjectRoot:
+        local = _local_roots(roots)
+        return await call(resolve_project_root, project_root, local, working_directory)
 
     @server.tool(
         title="Check setup",
@@ -90,11 +108,11 @@ def build_server(tools: CoverageTools, cwd: Path | None = None) -> FastMCP:
         ),
         annotations=types.ToolAnnotations(readOnlyHint=True, openWorldHint=False),
     )
-    async def check_setup(ctx: Context, project_root: _PROJECT_ROOT = None) -> dict[str, Any]:
+    async def check_setup(roots: _ROOTS, project_root: _PROJECT_ROOT = None) -> dict[str, Any]:
         root: ProjectRoot | None = None
         root_error: str | None = None
         try:
-            root = await root_for(ctx, project_root)
+            root = await root_for(roots, project_root)
         except ToolError as error:
             root_error = str(error)
         return await call(tools.check_setup, root, root_error)
@@ -112,7 +130,7 @@ def build_server(tools: CoverageTools, cwd: Path | None = None) -> FastMCP:
         annotations=types.ToolAnnotations(readOnlyHint=True, openWorldHint=False),
     )
     async def list_directories(
-        ctx: Context,
+        roots: _ROOTS,
         path: Annotated[
             str, Field(description="Directory relative to the project root, e.g. 'src'.")
         ] = ".",
@@ -120,7 +138,7 @@ def build_server(tools: CoverageTools, cwd: Path | None = None) -> FastMCP:
         offset: Annotated[int, Field(ge=0)] = 0,
         limit: Annotated[int, Field(ge=1, le=200)] = 100,
     ) -> dict[str, Any]:
-        root = await root_for(ctx, project_root)
+        root = await root_for(roots, project_root)
         return await call(tools.list_directories, root, path, offset, limit)
 
     @server.tool(
@@ -140,7 +158,7 @@ def build_server(tools: CoverageTools, cwd: Path | None = None) -> FastMCP:
         ),
     )
     async def index_project(
-        ctx: Context,
+        roots: _ROOTS,
         product_paths: Annotated[
             list[str],
             Field(description="Product source directories or files, e.g. ['src', 'include']."),
@@ -150,7 +168,7 @@ def build_server(tools: CoverageTools, cwd: Path | None = None) -> FastMCP:
         ],
         project_root: _PROJECT_ROOT = None,
     ) -> dict[str, Any]:
-        root = await root_for(ctx, project_root)
+        root = await root_for(roots, project_root)
         return await call(tools.index_project, root, product_paths, test_paths)
 
     @server.tool(
@@ -264,15 +282,9 @@ def build_server(tools: CoverageTools, cwd: Path | None = None) -> FastMCP:
     return server
 
 
-async def _client_roots(ctx: Context) -> list[Path] | None:
+def _local_roots(result: types.ListRootsResult | None) -> list[Path] | None:
     """The client's local workspace roots, or None when it declares none."""
-    session = ctx.session
-    if not session.check_client_capability(types.ClientCapabilities(roots=types.RootsCapability())):
-        return None
-    try:
-        result = await session.list_roots()
-    except Exception:
-        LOGGER.warning("The client advertised roots but did not list them", exc_info=True)
+    if result is None:
         return None
     paths = [path for root in result.roots if (path := path_from_uri(str(root.uri)))]
     if result.roots and not paths:

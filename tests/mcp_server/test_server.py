@@ -21,8 +21,9 @@ HAS_MCP = importlib.util.find_spec("mcp") is not None
 if HAS_MCP:
     import anyio
     from mcp import types
-    from mcp.shared.memory import create_connected_server_and_client_session
+    from mcp.client import Client
 
+    from codecoverage_agent import __version__
     from codecoverage_agent.mcp_server import server as mcp_server
 
 TOOLS = {
@@ -40,6 +41,10 @@ READ_ONLY = {"check_setup", "list_directories", "get_status", "list_headers", "g
 
 @unittest.skipUnless(HAS_MCP, "the optional mcp extra is not installed")
 class McpServerTests(unittest.TestCase):
+    # The SDK's default: the 2026-07-28 protocol, where a tool asks for roots by
+    # returning an input request that the client answers before the call is retried.
+    MODE = "auto"
+
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.base = Path(self.temporary.name).resolve()
@@ -60,9 +65,7 @@ class McpServerTests(unittest.TestCase):
                     roots=[types.Root(uri=root.as_uri(), name=root.name) for root in roots]
                 )
 
-        return create_connected_server_and_client_session(
-            server._mcp_server, list_roots_callback=callback
-        )
+        return Client(server, list_roots_callback=callback, mode=self.MODE)
 
     def run_client(self, scenario, **options) -> Any:
         async def main() -> Any:
@@ -75,28 +78,30 @@ class McpServerTests(unittest.TestCase):
     async def call(client, name: str, **arguments: Any) -> dict[str, Any]:
         result = await client.call_tool(name, arguments)
         text = "".join(item.text for item in result.content if item.type == "text")
-        if result.isError:
+        if result.is_error:
             raise AssertionError(f"{name} failed: {text}")
-        return result.structuredContent or json.loads(text)
+        return result.structured_content or json.loads(text)
 
     @staticmethod
     async def error(client, name: str, **arguments: Any) -> str:
         result = await client.call_tool(name, arguments)
-        assert result.isError, result
+        assert result.is_error, result
         return "".join(item.text for item in result.content if item.type == "text")
 
     def test_the_tools_describe_themselves(self) -> None:
         async def scenario(client):
-            initialized = client  # the in-memory helper has already initialized
-            listed = await initialized.list_tools()
-            return {tool.name: tool for tool in listed.tools}
+            listed = await client.list_tools()
+            return client.server_info, {tool.name: tool for tool in listed.tools}
 
-        tools = self.run_client(scenario)
+        server_info, tools = self.run_client(scenario)
+        self.assertEqual(__version__, server_info.version)
         self.assertEqual(TOOLS, set(tools))
         for name, tool in tools.items():
             self.assertTrue(tool.description, name)
-            self.assertEqual(name in READ_ONLY, tool.annotations.readOnlyHint, name)
-            self.assertFalse(tool.annotations.openWorldHint, name)
+            self.assertEqual(name in READ_ONLY, tool.annotations.read_only_hint, name)
+            self.assertFalse(tool.annotations.open_world_hint, name)
+            # The client's roots are filled in by the SDK, never by the model.
+            self.assertNotIn("roots", tool.input_schema["properties"], name)
         # The instructions name the host, which tells two connected servers apart.
         instructions = mcp_server.build_server(self.tools).instructions
         with patch("platform.node", return_value="buildhost"):
@@ -104,10 +109,10 @@ class McpServerTests(unittest.TestCase):
         self.assertIn("This server runs on buildhost", remote)
         self.assertIn("absolute path on buildhost", remote)
         self.assertNotIn("{host}", instructions)
-        limit = tools["list_headers"].inputSchema["properties"]["limit"]
+        limit = tools["list_headers"].input_schema["properties"]["limit"]
         self.assertEqual(200, limit["maximum"])
         self.assertEqual(
-            {"product_paths", "test_paths"}, set(tools["index_project"].inputSchema["required"])
+            {"product_paths", "test_paths"}, set(tools["index_project"].input_schema["required"])
         )
 
     def test_a_client_with_one_root_analyzes_it(self) -> None:
@@ -236,6 +241,12 @@ class McpServerTests(unittest.TestCase):
             quick, waited = self.run_client(scenario)
         self.assertEqual("indexing", quick["phase"])
         self.assertEqual("select_headers", waited["phase"])
+
+
+class LegacyMcpServerTests(McpServerTests):
+    # The initialize handshake of 2025 protocol versions, which most clients still use:
+    # roots come from a roots/list request sent while the tool call is in progress.
+    MODE = "legacy"
 
 
 if __name__ == "__main__":

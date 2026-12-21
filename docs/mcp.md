@@ -347,6 +347,9 @@ Each tool that needs a project picks its directory in this order:
    roots, `project_root` is required.
 3. The server's working directory, when the client declares no roots.
 
+A client that declares roots but fails to list them fails the tool call with its
+own error.
+
 Roots that are not directories on the server's machine are ignored. When none
 of the client's roots is, the client runs on another machine, as when the server
 is started [through `ssh`](#code-on-a-build-host). Its roots then say nothing
